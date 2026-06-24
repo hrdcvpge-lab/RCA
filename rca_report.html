@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RCA Organisasi — Transformasi Struktur</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-2: #f0f4fa;
+    --ink: #1b2535;
+    --muted: #667085;
+    --border: #dbe3ee;
+    --shadow: 0 12px 34px rgba(30, 41, 59, .10);
+    --coral: #e85d5d;
+    --coral-dark: #a93743;
+    --amber: #e6a23c;
+    --purple: #7c5ce0;
+    --neutral: #718096;
+    --teal: #169c8d;
+    --red: #9f2d3a;
+    --green: #1b9c5a;
+    --yellow: #d59610;
+    --danger: #d64545;
+    --focus: #2e75d3;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5;
+  }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, [tabindex="0"]:focus-visible {
+    outline: 3px solid rgba(46,117,211,.35);
+    outline-offset: 3px;
+  }
+
+  .app-shell { max-width: 1440px; margin: 0 auto; padding: 28px 28px 54px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; color: #fff; font-weight: 800; letter-spacing: .04em; background: linear-gradient(135deg, #253858, #496891); box-shadow: 0 7px 16px rgba(49,76,112,.22); }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+  .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .print-btn { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 9px 13px; font-weight: 650; transition: .2s ease; }
+  .print-btn:hover { border-color: #a4b6cc; transform: translateY(-1px); }
+
+  .section { margin-top: 28px; }
+  .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 12px; }
+  .section-heading h2 { margin: 0; font-size: 21px; letter-spacing: -.025em; }
+  .section-heading p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+  .summary-card { padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; align-items: start; }
+  .summary-card h2 { margin: 0 0 8px; font-size: 24px; letter-spacing: -.03em; }
+  .summary-card p { max-width: 860px; margin: 0; color: #435269; font-size: 15px; }
+  .summary-meta { display: flex; flex-direction: column; gap: 9px; min-width: 185px; }
+  .badge { display: inline-flex; align-items: center; gap: 7px; width: max-content; padding: 7px 10px; border-radius: 999px; font-size: 12px; font-weight: 760; border: 1px solid transparent; }
+  .badge.duration { color: #684f05; background: #fff7db; border-color: #f0db83; }
+  .badge.high { color: #8f2630; background: #fff0f0; border-color: #f0b9bd; }
+  .badge.medium { color: #865c06; background: #fff6d9; border-color: #efd791; }
+  .badge.low { color: #1d6b55; background: #e8f8f0; border-color: #aedfc9; }
+  .key-finding { grid-column: 1 / -1; background: linear-gradient(90deg, #edf8f6, #f6fbff); border: 1px solid #bfe1da; color: #14554e; padding: 14px 16px; border-radius: 12px; font-size: 15px; font-weight: 740; }
+  .key-finding span { display: inline-grid; width: 21px; height: 21px; place-items: center; border-radius: 50%; margin-right: 8px; color: #fff; background: var(--teal); font-size: 13px; }
+
+  .flowcard { position: relative; overflow: hidden; }
+  .flow-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--border); background: #fbfcfe; }
+  .filter-group, .tool-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toolbar-label { color: var(--muted); font-size: 12px; font-weight: 750; margin-right: 2px; text-transform: uppercase; letter-spacing: .06em; }
+  .chip, .copy-btn { padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: #435269; font-size: 12px; font-weight: 700; transition: .18s ease; }
+  .chip:hover, .copy-btn:hover { border-color: #9fb2c9; background: #f5f9ff; }
+  .chip.active { color: #184a8d; background: #eaf3ff; border-color: #8cc1ef; }
+  .copy-btn { color: #0f6a60; background: #ecfbf8; border-color: #a6ddd3; }
+  .copy-btn.copied { color: #fff; background: #128976; border-color: #128976; }
+  .zoom-label { color: var(--muted); font-size: 12px; min-width: 38px; text-align: center; }
+  .zoom-btn { width: 31px; height: 31px; padding: 0; border: 1px solid var(--border); border-radius: 8px; color: #435269; background: #fff; font-size: 18px; line-height: 1; }
+  .zoom-btn:hover { background: #f5f8fb; }
+
+  .chart-wrap { position: relative; height: 840px; overflow: hidden; background: radial-gradient(circle at 18% 6%, #f5f9ff 0, transparent 27%), linear-gradient(180deg, #fbfdff, #f1f5fa); }
+  .chart-wrap::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .58; background-image: linear-gradient(rgba(116, 137, 166, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(116,137,166,.08) 1px, transparent 1px); background-size: 28px 28px; }
+  #rcaSvg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; }
+  .canvas-hint { position: absolute; left: 18px; bottom: 14px; z-index: 2; color: #667085; background: rgba(255,255,255,.86); border: 1px solid #d8e1ed; border-radius: 9px; padding: 7px 10px; font-size: 12px; backdrop-filter: blur(7px); }
+  .legend { position: absolute; right: 16px; bottom: 14px; z-index: 2; width: 192px; padding: 12px; border: 1px solid #d6e0ec; border-radius: 12px; background: rgba(255,255,255,.93); box-shadow: 0 8px 25px rgba(36,55,80,.08); backdrop-filter: blur(7px); }
+  .legend h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #475467; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 11px; color: #58677c; margin: 5px 0; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+
+  .edge { fill: none; stroke: #93a4b9; stroke-width: 2.2; marker-end: url(#arrow); transition: stroke .18s ease, stroke-width .18s ease, opacity .18s ease; }
+  .edge.animating { stroke-dasharray: 8 8; animation: flowDash .65s linear infinite; }
+  @keyframes flowDash { to { stroke-dashoffset: -32; } }
+  .edge.related { stroke: #2e75d3; stroke-width: 3.6; }
+  .edge.faded, .node.faded { opacity: .18; }
+  .node { cursor: pointer; outline: none; transition: opacity .2s ease; }
+  .node-box { stroke-width: 2; filter: drop-shadow(0 7px 10px rgba(30,41,59,.11)); transition: .18s ease; }
+  .node:hover .node-box, .node.active .node-box, .node.related .node-box { stroke-width: 4; filter: drop-shadow(0 10px 18px rgba(32,64,110,.22)); }
+  .node:hover .node-box { transform: translateY(-2px); }
+  .node-title { font-weight: 800; font-size: 15px; fill: #fff; pointer-events: none; }
+  .node-subtitle { font-size: 11.4px; fill: rgba(255,255,255,.90); pointer-events: none; }
+  .node-tag { font-size: 9.5px; font-weight: 850; letter-spacing: .12em; fill: rgba(255,255,255,.85); pointer-events: none; }
+  .node-root .node-box { fill: var(--coral); stroke: #c7474a; }
+  .node-contrib .node-box { fill: var(--amber); stroke: #c07c12; }
+  .node-mechanism .node-box { fill: var(--purple); stroke: #5a3bb8; }
+  .node-symptom .node-box { fill: var(--neutral); stroke: #53657d; }
+  .node-impact .node-box { fill: var(--red); stroke: #76202d; }
+  .node-action .node-box { fill: var(--teal); stroke: #0d7065; }
+
+  .detail-panel { position: absolute; top: 0; right: -420px; z-index: 5; width: min(410px, 96vw); height: 100%; padding: 20px; overflow: auto; color: var(--ink); border-left: 1px solid #ccd7e5; background: rgba(255,255,255,.985); box-shadow: -18px 0 45px rgba(28,47,75,.16); transition: right .28s cubic-bezier(.2,.8,.2,1); }
+  .detail-panel.open { right: 0; }
+  .panel-close { position: absolute; top: 13px; right: 13px; width: 32px; height: 32px; border: 1px solid #d6dfe9; border-radius: 8px; background: #fff; color: #526176; font-size: 19px; }
+  .panel-eyebrow { color: #6a7789; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .panel-title { margin: 5px 38px 9px 0; font-size: 23px; letter-spacing: -.03em; }
+  .panel-desc { margin: 0 0 18px; color: #4d5d72; }
+  .detail-block { margin-top: 16px; padding-top: 15px; border-top: 1px solid #e2e8f0; }
+  .detail-block h4 { margin: 0 0 7px; font-size: 13px; color: #263449; }
+  .detail-block ul { margin: 0; padding-left: 18px; color: #55657a; font-size: 14px; }
+  .detail-block li { margin: 5px 0; }
+  .related-list { display: flex; flex-wrap: wrap; gap: 7px; }
+  .related-link { padding: 6px 8px; border: 1px solid #d4deeb; border-radius: 999px; color: #355c91; background: #f6faff; font-size: 12px; font-weight: 700; }
+  .related-link:hover { background: #e9f3ff; }
+
+  .table-card { overflow: auto; }
+  table { width: 100%; min-width: 1040px; border-collapse: collapse; font-size: 13px; }
+  th { padding: 12px 14px; text-align: left; color: #536278; background: #f6f9fd; border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: .055em; }
+  td { padding: 13px 14px; vertical-align: top; color: #4a5a70; border-bottom: 1px solid #edf1f5; }
+  tr:last-child td { border-bottom: 0; }
+  td strong { color: #253247; }
+
+  .leadership-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .lead-card { min-height: 230px; padding: 19px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); box-shadow: 0 8px 21px rgba(39,57,82,.055); transition: transform .2s ease, box-shadow .2s ease; }
+  .lead-card:hover { transform: translateY(-3px); box-shadow: 0 14px 26px rgba(39,57,82,.11); }
+  .lead-icon { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 13px; border-radius: 12px; color: #315a84; background: #edf5ff; font-size: 20px; }
+  .lead-card h3 { margin: 0 0 8px; font-size: 16px; letter-spacing: -.016em; }
+  .lead-card p { margin: 0; font-size: 13px; color: #59697d; }
+  .lead-card em { display: block; margin-top: 12px; color: #496079; font-size: 12px; }
+
+  .roadmap-card { padding: 24px; }
+  .timeline-head { display: grid; grid-template-columns: 120px repeat(3, 1fr); gap: 13px; margin-bottom: 10px; }
+  .timeline-head span { padding: 7px 9px; font-size: 12px; color: #5a6b81; font-weight: 780; }
+  .timeline-body { display: grid; gap: 13px; }
+  .timeline-row { display: grid; grid-template-columns: 120px repeat(3, 1fr); gap: 13px; align-items: stretch; }
+  .row-label { padding: 12px 8px; font-size: 12px; color: #516177; font-weight: 780; }
+  .phase { min-height: 98px; padding: 14px; border: 1px solid transparent; border-radius: 12px; }
+  .phase.empty { background: #fafbfd; border-color: #eef2f6; }
+  .phase.foundation { background: #fff3ed; border-color: #f7c5b6; }
+  .phase.embedding { background: #f0edff; border-color: #cbc0fa; }
+  .phase.reinforcing { background: #e9f8f4; border-color: #b7e2d7; }
+  .phase strong { display: block; margin-bottom: 5px; font-size: 13px; color: #2a3850; }
+  .phase ul { margin: 0; padding-left: 16px; color: #536278; font-size: 12px; }
+  .phase li { margin: 3px 0; }
+
+  .health-card { padding: 20px; }
+  .health-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .health-item { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 12px; min-height: 89px; padding: 13px; border: 1px solid #dde5ef; border-radius: 13px; background: #fcfdff; }
+  .status-light { width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 4px #eef2f7; background: #b1bdcc; transition: .2s ease; }
+  .status-light.red { background: var(--danger); box-shadow: 0 0 0 4px #fff0f0; }
+  .status-light.yellow { background: var(--yellow); box-shadow: 0 0 0 4px #fff8e2; }
+  .status-light.green { background: var(--green); box-shadow: 0 0 0 4px #edfbf3; }
+  .health-copy strong { display: block; color: #2d3a50; font-size: 14px; }
+  .health-copy span { display: block; margin-top: 2px; color: #69798d; font-size: 12px; }
+  .status-options { display: flex; gap: 4px; }
+  .status-btn { width: 24px; height: 24px; padding: 0; border: 1px solid #d6e0ea; border-radius: 7px; color: #8694a6; background: #fff; font-size: 11px; font-weight: 850; }
+  .status-btn[data-status="red"] { color: #b6313b; }
+  .status-btn[data-status="yellow"] { color: #9c6f0b; }
+  .status-btn[data-status="green"] { color: #167c48; }
+  .status-btn.selected { color: #fff !important; border-color: transparent; }
+  .status-btn.selected[data-status="red"] { background: var(--danger); }
+  .status-btn.selected[data-status="yellow"] { background: var(--yellow); }
+  .status-btn.selected[data-status="green"] { background: var(--green); }
+  .health-note { margin: 15px 0 0; padding: 10px 12px; color: #5f6f83; background: #f6f9fc; border: 1px solid #e2e9f1; border-radius: 9px; font-size: 12px; }
+
+  .footer { margin-top: 26px; color: #758399; font-size: 12px; text-align: center; }
+
+  @media (max-width: 980px) {
+    .summary-card { grid-template-columns: 1fr; }
+    .summary-meta { flex-direction: row; flex-wrap: wrap; }
+    .leadership-grid { grid-template-columns: repeat(2, 1fr); }
+    .health-grid { grid-template-columns: 1fr; }
+    .chart-wrap { height: 730px; }
+  }
+  @media (max-width: 620px) {
+    .app-shell { padding: 18px 14px 38px; }
+    .topbar { align-items: flex-start; }
+    .topbar .print-btn { display: none; }
+    .leadership-grid { grid-template-columns: 1fr; }
+    .flow-toolbar { align-items: flex-start; }
+    .chart-wrap { height: 660px; }
+    .legend { display: none; }
+    .canvas-hint { font-size: 11px; max-width: 190px; }
+    .detail-panel { width: 100%; right: -105%; }
+    .timeline-head, .timeline-row { grid-template-columns: 90px repeat(3, 1fr); gap: 5px; }
+    .timeline-head span, .row-label { font-size: 10px; padding-left: 4px; }
+    .phase { padding: 8px; min-height: 115px; }
+    .phase ul { padding-left: 12px; font-size: 10px; }
+  }
+
+  @media print {
+    @page { margin: 12mm; }
+    body { background: #fff; font-size: 10pt; }
+    .app-shell { max-width: none; padding: 0; }
+    .print-btn, .flow-toolbar, .canvas-hint, .legend, .detail-panel { display: none !important; }
+    .card, .lead-card { box-shadow: none; }
+    .section { break-inside: avoid; }
+    .chart-wrap { height: 680px; border: 1px solid #ccd5e2; }
+    #rcaSvg { transform: none !important; }
+    .leadership-grid { grid-template-columns: repeat(3, 1fr); }
+    .health-grid { grid-template-columns: repeat(2, 1fr); }
+    table { min-width: 0; font-size: 9pt; }
+  }
+</style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RCA</div>
+        <div>
+          <h1>Organizational Root Cause Analysis</h1>
+          <p>Transformasi Struktur • Alat kerja internal pimpinan</p>
+        </div>
+      </div>
+      <button class="print-btn" type="button" aria-label="Cetak laporan" onclick="window.print()">⌘ Cetak / Simpan PDF</button>
+    </header>
+
+    <section class="section" aria-labelledby="summaryTitle">
+      <div class="summary-card card">
+        <div>
+          <h2 id="summaryTitle">Ringkasan Eksekutif</h2>
+          <p>Transformasi struktur sedang memperlihatkan celah yang sebelumnya tertutup oleh cara kerja informal. Koordinasi lintas tim tersendat pada titik serah-terima, produktivitas turun, dan penyelesaian masalah berhenti pada saling menyalahkan atau eskalasi tanpa pemilik keputusan. Perubahan struktur bukan penyebab masalah; perubahan ini membuat kebutuhan akan sistem kerja formal menjadi terlihat. Fokus perbaikan harus dimulai dari membangun infrastruktur operasi dasar, bukan menyalahkan individu atau budaya tim.</p>
+        </div>
+        <div class="summary-meta" aria-label="Status masalah">
+          <span class="badge duration">◷ 3+ bulan — kronis/struktural</span>
+          <span class="badge high">▲ Tingkat keparahan: Tinggi</span>
+        </div>
+        <div class="key-finding"><span>✓</span>Temuan utama: ini adalah masalah sistem, bukan masalah orang.</div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="flowTitle">
+      <div class="section-heading">
+        <div>
+          <h2 id="flowTitle">Peta Akar Masalah</h2>
+          <p>Klik setiap kotak untuk membuka detail. Geser area kosong untuk pan, gunakan roda mouse untuk zoom.</p>
+        </div>
+      </div>
+      <div class="flowcard card">
+        <div class="flow-toolbar" aria-label="Kontrol flowchart RCA">
+          <div class="filter-group">
+            <span class="toolbar-label">Tampilkan layer</span>
+            <button class="chip active" type="button" data-layer="root" aria-pressed="true">Akar masalah</button>
+            <button class="chip active" type="button" data-layer="contributing" aria-pressed="true">Penyebab kontribusi</button>
+            <button class="chip active" type="button" data-layer="symptoms" aria-pressed="true">Gejala</button>
+            <button class="chip active" type="button" data-layer="actions" aria-pressed="true">Tindakan</button>
+          </div>
+          <div class="tool-group">
+            <button class="copy-btn" id="copySummary" type="button" aria-label="Salin ringkasan RCA">⧉ Copy summary</button>
+            <button class="zoom-btn" id="zoomOut" type="button" aria-label="Perkecil flowchart">−</button>
+            <span class="zoom-label" id="zoomValue">100%</span>
+            <button class="zoom-btn" id="zoomIn" type="button" aria-label="Perbesar flowchart">+</button>
+            <button class="zoom-btn" id="zoomReset" type="button" aria-label="Atur ulang posisi dan ukuran flowchart" title="Reset">↺</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chartWrap">
+          <svg id="rcaSvg" viewBox="0 0 1280 1200" role="img" aria-label="Flowchart akar masalah organisasi" tabindex="0">
+            <defs>
+              <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 z" fill="#93a4b9" /></marker>
+            </defs>
+            <g id="viewport">
+              <g id="edges"></g>
+              <g id="nodes"></g>
+            </g>
+          </svg>
+          <div class="canvas-hint">✦ Klik kotak untuk detail • Scroll untuk zoom • Drag untuk memindahkan</div>
+          <aside class="legend" aria-label="Legenda tingkat dan jenis layer">
+            <h3>Legenda</h3>
+            <div class="legend-item"><span class="legend-dot" style="background:#e85d5d"></span>Akar masalah — kritis</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#e6a23c"></span>Penyebab kontribusi</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#7c5ce0"></span>Mekanisme kegagalan</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#718096"></span>Gejala yang terlihat</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#9f2d3a"></span>Dampak organisasi</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#169c8d"></span>Aksi prioritas</div>
+          </aside>
+          <aside class="detail-panel" id="detailPanel" aria-live="polite" aria-label="Detail node RCA">
+            <button class="panel-close" id="panelClose" type="button" aria-label="Tutup detail">×</button>
+            <div class="panel-eyebrow" id="panelLayer">Pilih sebuah node</div>
+            <h3 class="panel-title" id="panelTitle">Detail RCA</h3>
+            <p class="panel-desc" id="panelDesc">Klik kotak di flowchart untuk membaca konsekuensi dan tindakan yang relevan.</p>
+            <div class="detail-block"><h4>Contoh yang dapat diamati</h4><ul id="panelExamples"></ul></div>
+            <div class="detail-block"><h4>Aksi yang disarankan</h4><ul id="panelActions"></ul></div>
+            <div class="detail-block"><h4>Node terkait</h4><div class="related-list" id="panelRelated"></div></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="analysisTitle">
+      <div class="section-heading"><div><h2 id="analysisTitle">Analisis Terperinci</h2><p>Prioritas mengarahkan urutan kerja; waktu adalah estimasi implementasi awal, bukan ukuran keberhasilan akhir.</p></div></div>
+      <div class="table-card card">
+        <table>
+          <thead><tr><th>Layer</th><th>Node</th><th>Pendorong Utama</th><th>Dampak Bisnis</th><th>Prioritas</th><th>Waktu Perbaikan</th></tr></thead>
+          <tbody id="analysisBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="leadTitle">
+      <div class="section-heading"><div><h2 id="leadTitle">Panduan Leadership Modeling</h2><p>Struktur baru akan dipercaya ketika pimpinan memperlihatkan cara memakainya secara konsisten.</p></div></div>
+      <div class="leadership-grid">
+        <article class="lead-card"><div class="lead-icon">⇢</div><h3>Gunakan struktur sendiri</h3><p>Lewatkan keputusan melalui kanal dan pemilik yang sudah ditetapkan, bahkan ketika jalan pintas terasa lebih cepat. Perilaku pimpinan menetapkan standar kerja yang dianggap aman oleh tim.</p><em>Contoh: “Saya masukkan ini ke decision log dan tag pemilik proses agar semua pihak melihat keputusan yang sama.”</em></article>
+        <article class="lead-card"><div class="lead-icon">◌</div><h3>Sebutkan norma secara terbuka</h3><p>Narasikan alasan di balik perilaku baru secara singkat saat bekerja. Orang akan lebih mudah mengadopsi kebiasaan ketika mereka memahami maksudnya, bukan hanya instruksinya.</p><em>Contoh: “Kita pakai template handoff supaya penerima tahu definisi selesai dan tidak perlu menebak.”</em></article>
+        <article class="lead-card"><div class="lead-icon">◫</div><h3>Serap akuntabilitas secara publik</h3><p>Akui celah sistem sebagai tanggung jawab kepemimpinan, bukan sebagai kelemahan tim. Ini menurunkan defensif dan membuka ruang bagi masalah untuk dibawa ke permukaan lebih cepat.</p><em>Contoh: “Gap ini terjadi karena kita belum menetapkan owner; saya akan pastikan owner diputuskan hari ini.”</em></article>
+        <article class="lead-card"><div class="lead-icon">↻</div><h3>Tutup setiap loop dengan jelas</h3><p>Tindak lanjuti keputusan di kanal yang sama dengan tempat keputusan dibuat. Penutupan loop yang terlihat membuat keputusan dapat ditelusuri dan mencegah informasi terpecah.</p><em>Contoh: “Update: owner sudah menerima, tanggal target disepakati, dan statusnya akan ditinjau Jumat.”</em></article>
+        <article class="lead-card"><div class="lead-icon">⌁</div><h3>Beri jembatan, bukan jurang</h3><p>Akui bahwa kebiasaan informal dulu masuk akal ketika organisasi masih kecil dan serba langsung. Arahkan orang ke perilaku baru tanpa mempermalukan cara kerja lama.</p><em>Contoh: “Dulu chat langsung memang membantu; sekarang kita tambahkan handoff agar pekerjaan tetap aman saat volume naik.”</em></article>
+        <article class="lead-card"><div class="lead-icon">★</div><h3>Hargai pergeseran perilaku</h3><p>Kenali orang atau tim yang memakai struktur baru dengan baik, bukan hanya yang menghasilkan output cepat. Pengakuan yang spesifik membantu norma baru menjadi kebiasaan kelompok.</p><em>Contoh: “Terima kasih tim A dan B: handoff minggu ini lengkap, owner jelas, dan rework bisa dihindari.”</em></article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="roadmapTitle">
+      <div class="section-heading"><div><h2 id="roadmapTitle">Roadmap Aksi 90 Hari</h2><p>Urutannya: membangun fondasi → menanam kebiasaan → memperkuat dan menyempurnakan.</p></div></div>
+      <div class="roadmap-card card">
+        <div class="timeline-head"><span></span><span>Hari 1–30</span><span>Hari 31–60</span><span>Hari 61–90</span></div>
+        <div class="timeline-body">
+          <div class="timeline-row"><div class="row-label">Fase</div><div class="phase foundation"><strong>Foundation</strong><ul><li>RACI untuk 10 proses lintas tim teratas</li><li>Protokol untuk 5 handoff berulang</li><li>Alignment 3 komitmen perilaku pimpinan</li></ul></div><div class="phase embedding"><strong>Embedding</strong><ul><li>Sync lintas tim pertama dengan agenda &amp; decision log</li><li>2+ momen modeling publik tiap minggu</li><li>Tutup 3 gap kepemilikan yang spesifik</li></ul></div><div class="phase reinforcing"><strong>Reinforcing</strong><ul><li>Retrospektif pertama: yang bekerja dan perlu disesuaikan</li><li>Apresiasi tim yang mengadopsi struktur</li><li>Publikasi RACI versi 2 berdasarkan pembelajaran</li></ul></div></div>
+          <div class="timeline-row"><div class="row-label">Output bukti</div><div class="phase foundation"><strong>Dasar kerja tersedia</strong><ul><li>Daftar owner keputusan</li><li>Template handoff</li><li>Komitmen pimpinan tertulis</li></ul></div><div class="phase embedding"><strong>Ritme kerja berjalan</strong><ul><li>Agenda dan log keputusan</li><li>Jejak perilaku pimpinan</li><li>Gap owner terdokumentasi</li></ul></div><div class="phase reinforcing"><strong>Sistem disempurnakan</strong><ul><li>Daftar perbaikan</li><li>Pengakuan terarah</li><li>RACI v2 terpublikasi</li></ul></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="healthTitle">
+      <div class="section-heading"><div><h2 id="healthTitle">Monitor Tanda Peringatan</h2><p>Gunakan setiap minggu sebagai pemeriksaan singkat tim. Pilih merah, kuning, atau hijau berdasarkan bukti paling mutakhir.</p></div></div>
+      <div class="health-card card">
+        <div class="health-grid" id="healthGrid"></div>
+        <p class="health-note">Interpretasi sederhana: <strong>Merah</strong> = perlu intervensi segera; <strong>Kuning</strong> = ada risiko atau pola belum stabil; <strong>Hijau</strong> = berjalan baik dan tetap perlu dipantau.</p>
+      </div>
+    </section>
+
+    <p class="footer">RCA ini berfokus pada gap sistem kerja yang perlu ditutup secara konstruktif dan terukur.</p>
+  </main>
+
+<script>
+(() => {
+  const nodeData = [
+    {
+      id: 'root', type: 'root', layer: 'Akar masalah', title: 'Sistem operasi formal belum ada',
+      subtitle: 'Budaya informal menutup kekosongan; transformasi membuatnya terlihat', x: 395, y: 50, w: 490, h: 100,
+      description: 'Selama fase informal, hubungan langsung dan kebiasaan lama menyerap ketidakjelasan secara tidak terlihat. Ketika organisasi membangun struktur, kebutuhan akan peran, ritme komunikasi, dan mekanisme akuntabilitas menjadi wajib—tetapi fondasi itu belum pernah dibuat.',
+      examples: ['Pekerjaan tetap berjalan hanya karena orang tertentu “tahu harus menghubungi siapa”.', 'Keputusan sulit ditelusuri karena tidak ada jalur, pemilik, atau catatan keputusan yang disepakati.', 'Saat volume atau ketergantungan meningkat, cara informal tidak lagi mampu menjaga kelancaran.'],
+      actions: ['Bangun paket operating system minimum: RACI, protokol handoff, jalur eskalasi, dan ritme komunikasi.', 'Tentukan proses lintas tim paling kritis sebagai prioritas awal, bukan mencoba mendokumentasikan semua hal sekaligus.'],
+      driver: 'Sistem dasar tidak dibangun saat organisasi masih informal.', impact: 'Kesalahan berulang lintas fungsi dan struktur baru tidak dipercaya.', priority: 'High', time: '1–3 bulan'
+    },
+    {
+      id: 'roles', type: 'contrib', layer: 'Penyebab kontribusi', title: 'Peran & ownership tidak jelas',
+      subtitle: 'Tidak ada RACI dan pemilik keputusan per fungsi', x: 55, y: 270, w: 340, h: 110,
+      description: 'Tim belum memiliki pembagian peran yang eksplisit untuk aktivitas lintas fungsi. Tanpa RACI dan owner keputusan, pihak yang bertanggung jawab, pihak yang harus dikonsultasikan, dan pihak yang cukup diberi informasi mudah tercampur.',
+      examples: ['Dua tim menganggap pihak lain yang harus menyetujui atau menyelesaikan langkah berikutnya.', 'Eskalasi berputar karena tidak ada satu orang yang memegang keputusan akhir.', 'Tugas penting tertunda sambil menunggu pihak yang “seharusnya” bergerak.'],
+      actions: ['Tetapkan RACI untuk 10 proses lintas tim paling sering atau paling berdampak.', 'Tulis decision owner per keputusan penting dan komunikasikan di satu sumber yang mudah diakses.'],
+      driver: 'Tidak ada RACI atau pemilik keputusan yang disepakati.', impact: 'Pekerjaan tertunda dan akuntabilitas menyebar.', priority: 'High', time: '2–4 minggu'
+    },
+    {
+      id: 'habits', type: 'contrib', layer: 'Penyebab kontribusi', title: 'Kebiasaan lama mengalahkan struktur',
+      subtitle: 'Norma informal terasa lebih aman daripada cara baru', x: 470, y: 270, w: 340, h: 110,
+      description: 'Cara informal terasa lebih cepat dan familiar karena sebelumnya memang berfungsi pada skala yang lebih sederhana. Namun ketika kebiasaan ini terus dipakai di atas struktur baru yang belum jelas, informasi dan keputusan menjadi terbagi di jalur-jalur pribadi.',
+      examples: ['Orang kembali ke chat pribadi untuk melewati langkah handoff atau kanal resmi.', 'Keputusan diambil secara lisan tetapi tidak masuk ke catatan atau jalur kerja bersama.', 'Tim menganggap struktur baru sebagai administrasi tambahan, bukan alat untuk mengurangi rework.'],
+      actions: ['Sederhanakan struktur baru agar lebih mudah dipakai daripada jalan pintas informal.', 'Jelaskan secara terbuka kapan pola lama masih berguna dan kapan harus diganti dengan proses formal.'],
+      driver: 'Kebiasaan lama lebih jelas dan terasa lebih aman daripada proses baru.', impact: 'Informasi terpecah dan standardisasi tidak terbentuk.', priority: 'Medium', time: '1–2 bulan'
+    },
+    {
+      id: 'leadership', type: 'contrib', layer: 'Penyebab kontribusi', title: 'Pimpinan belum memodelkan cara baru',
+      subtitle: 'Belum ada rujukan perilaku yang terlihat', x: 885, y: 270, w: 340, h: 110,
+      description: 'Orang mengikuti apa yang dilakukan pimpinan, terutama ketika aturan baru masih terasa ambigu. Saat pimpinan sendiri memakai jalan pintas informal atau tidak menutup loop keputusan dengan jelas, tim menerima sinyal bahwa struktur baru belum sungguh-sungguh wajib.',
+      examples: ['Pimpinan meminta koordinasi formal tetapi membuat keputusan lewat percakapan pribadi tanpa pembaruan bersama.', 'Tidak ada contoh rutin tentang penggunaan decision log atau kanal eskalasi.', 'Gap sistem dibingkai sebagai kesalahan tim, sehingga orang menjadi defensif.'],
+      actions: ['Buat 3 komitmen modeling yang dapat dilihat semua tim dan tinjau mingguan.', 'Pimpinan secara publik menggunakan kanal, mengakui gap sistem, dan menutup loop keputusan.'],
+      driver: 'Tidak ada perilaku acuan yang konsisten dari pimpinan.', impact: 'Norma baru tidak dipercaya dan adopsi tersendat.', priority: 'High', time: 'Mulai minggu ini; konsisten 90 hari'
+    },
+    {
+      id: 'handoff', type: 'mechanism', layer: 'Mekanisme kegagalan', title: 'Handoff lintas tim runtuh',
+      subtitle: 'Tidak ada protokol + prioritas berbeda + tanpa owner keputusan', x: 380, y: 490, w: 520, h: 110,
+      description: 'Titik serah-terima adalah lokasi utama kegagalan karena pekerjaan berpindah antarprioritas, antarbahasa kerja, dan antarotoritas. Tanpa definisi “siap diterima”, SLA, pemilik keputusan, dan jalur eskalasi, handoff bergantung pada ingatan serta hubungan pribadi.',
+      examples: ['Penerima handoff tidak mengetahui informasi minimum atau kriteria kualitas yang dibutuhkan.', 'Pekerjaan diterima tetapi dikembalikan untuk dilengkapi berulang kali.', 'Tim mengutamakan target lokal masing-masing tanpa mekanisme untuk menyelesaikan konflik prioritas.'],
+      actions: ['Buat protokol handoff ringkas: input minimum, definition of done, SLA, dan jalur eskalasi.', 'Mulai dari lima handoff paling berulang atau paling berisiko terhadap output perusahaan.'],
+      driver: 'Tidak ada protokol formal dan kepemilikan keputusan pada batas antar tim.', impact: 'Rework, keterlambatan, dan friksi meningkat.', priority: 'High', time: '2–6 minggu'
+    },
+    {
+      id: 'miscommunication', type: 'symptom', layer: 'Gejala', title: 'Miskomunikasi',
+      subtitle: 'Handoff lintas tim sering putus', x: 55, y: 720, w: 340, h: 100,
+      description: 'Informasi penting hilang, berubah, atau tidak sampai kepada pihak yang perlu bertindak. Gejala ini bukan sekadar masalah komunikasi individual; ini tanda bahwa antarmuka antar tim tidak memiliki standar bersama.',
+      examples: ['Tim penerima memulai kerja dengan versi brief yang berbeda.', 'Status pekerjaan disampaikan melalui beberapa kanal dengan isi yang tidak konsisten.', 'Pertanyaan dasar berulang karena tidak ada informasi minimum yang wajib ikut dalam handoff.'],
+      actions: ['Gunakan satu template handoff dan satu sumber status untuk proses prioritas.', 'Tegaskan informasi minimum yang harus lengkap sebelum pekerjaan dianggap siap dipindahkan.'],
+      driver: 'Informasi berpindah tanpa standar atau sumber tunggal.', impact: 'Rework dan keputusan lambat.', priority: 'High', time: '1–3 minggu'
+    },
+    {
+      id: 'productivity', type: 'symptom', layer: 'Gejala', title: 'Produktivitas rendah',
+      subtitle: 'Output perusahaan ikut terganggu', x: 470, y: 720, w: 340, h: 100,
+      description: 'Kapasitas tim terserap untuk klarifikasi, pencarian informasi, koreksi, dan menunggu keputusan. Akibatnya output total perusahaan turun meskipun masing-masing tim merasa sudah bekerja keras.',
+      examples: ['Pekerjaan berhenti sambil menunggu kepastian siapa yang berwenang memutuskan.', 'Orang melakukan pengecekan berulang untuk menghindari kesalahan yang seharusnya dicegah sistem.', 'Tim menyelesaikan urgensi lokal tetapi aliran kerja end-to-end tetap terlambat.'],
+      actions: ['Ukur waktu tunggu dan rework di lima handoff utama untuk menentukan bottleneck nyata.', 'Hilangkan langkah klarifikasi berulang dengan owner dan definition of done yang jelas.'],
+      driver: 'Waktu produktif terbuang untuk menutup gap koordinasi.', impact: 'Output total lebih rendah dan kapasitas terbuang.', priority: 'High', time: '1–2 bulan'
+    },
+    {
+      id: 'delays', type: 'symptom', layer: 'Gejala', title: 'Keterlambatan proses',
+      subtitle: 'Bottleneck dan deadline terlewat', x: 885, y: 720, w: 340, h: 100,
+      description: 'Pekerjaan menumpuk di batas antar fungsi karena tidak ada aturan kapan sesuatu harus diterima, ditolak, atau dieskalasi. Keterlambatan kemudian tampak sebagai masalah eksekusi, padahal sering kali berasal dari desain aliran kerja yang tidak lengkap.',
+      examples: ['Deadline melewati target karena pekerjaan menunggu approval yang owner-nya tidak jelas.', 'Bottleneck berulang muncul di titik yang sama tanpa perbaikan permanen.', 'Eskalasi baru terjadi ketika masalah sudah mendesak atau sudah berdampak ke pelanggan/internal output.'],
+      actions: ['Tetapkan SLA respons dan jalur eskalasi untuk setiap handoff prioritas.', 'Tandai titik tunggu dan alasan keterlambatan dalam review lintas tim mingguan.'],
+      driver: 'Tidak ada SLA, kriteria penerimaan, atau eskalasi yang dapat dipakai.', impact: 'Deadline terlewat dan risiko output meningkat.', priority: 'High', time: '2–6 minggu'
+    },
+    {
+      id: 'impact', type: 'impact', layer: 'Dampak organisasi', title: 'Budaya saling menyalahkan & eskalasi gagal',
+      subtitle: 'Masalah tersembunyi; struktur menjadi tidak dipercaya', x: 330, y: 900, w: 620, h: 105,
+      description: 'Ketika masalah tidak memiliki owner proses atau jalur penyelesaian yang jelas, energi dialihkan ke pembuktian siapa yang salah. Masalah penting cenderung disimpan, struktur dipandang sebagai beban, dan organisasi kehilangan pembelajaran dari kegagalan yang berulang.',
+      examples: ['Diskusi berfokus pada tim atau individu yang dianggap salah, bukan gap proses yang perlu ditutup.', 'Eskalasi tidak mencapai keputusan sehingga masalah kembali ke tim tanpa arah baru.', 'Orang memilih diam atau menyelesaikan sendiri agar tidak terseret konflik lintas fungsi.'],
+      actions: ['Gunakan retrospektif berbasis fakta: apa yang terjadi, gap sistem apa, dan siapa owner perbaikan.', 'Pastikan setiap eskalasi berakhir pada keputusan, pemilik, tenggat, dan pembaruan yang terlihat.'],
+      driver: 'Masalah sistem diterjemahkan menjadi kesalahan pihak tertentu.', impact: 'Kepercayaan turun dan pembelajaran organisasi terhambat.', priority: 'High', time: 'Mulai 2 minggu; diperkuat 90 hari'
+    },
+    {
+      id: 'defineownership', type: 'action', layer: 'Tindakan prioritas', title: 'Tentukan ownership',
+      subtitle: 'Buat RACI untuk setiap proses kunci', x: 55, y: 1060, w: 340, h: 100,
+      description: 'Kejelasan ownership memindahkan kerja dari asumsi ke keputusan yang dapat ditelusuri. RACI perlu cukup sederhana untuk digunakan: siapa yang melakukan, siapa yang memutuskan, siapa yang dikonsultasikan, dan siapa yang cukup diinformasikan.',
+      examples: ['Owner keputusan dapat menjawab konflik prioritas tanpa menunggu rapat ad hoc.', 'Tim mengetahui pihak yang harus dikontak sebelum pekerjaan terlambat.', 'Eskalasi tidak berhenti karena jalur keputusan sudah terlihat.'],
+      actions: ['Pilih 10 proses lintas tim berisiko tertinggi dan selesaikan RACI versi 1.', 'Tetapkan review bulanan untuk memperbaiki RACI berdasarkan pengalaman nyata.'],
+      driver: 'Menghilangkan ketidakjelasan peran dan hak keputusan.', impact: 'Keputusan lebih cepat dan akuntabilitas meningkat.', priority: 'High', time: '2–4 minggu'
+    },
+    {
+      id: 'buildprotocol', type: 'action', layer: 'Tindakan prioritas', title: 'Bangun protokol handoff',
+      subtitle: 'SLA, jalur eskalasi, dan definition of done', x: 470, y: 1060, w: 340, h: 100,
+      description: 'Protokol handoff membuat kualitas dan kecepatan perpindahan pekerjaan dapat diprediksi. Formatnya harus memuat input minimum, penerima, waktu respons, kriteria selesai, jalur eskalasi, dan tempat status diperbarui.',
+      examples: ['Penerima dapat menerima atau menolak handoff berdasarkan kriteria yang sama.', 'Tim dapat membedakan keterlambatan karena kapasitas dari keterlambatan karena informasi belum lengkap.', 'Status pekerjaan lebih mudah dilihat tanpa perlu bertanya ke banyak orang.'],
+      actions: ['Dokumentasikan lima handoff paling sering dan uji selama dua minggu.', 'Perbaiki template berdasarkan rework yang masih muncul, bukan berdasarkan asumsi.'],
+      driver: 'Membuat transfer kerja dapat diprediksi dan dapat diukur.', impact: 'Rework turun dan deadline lebih terjaga.', priority: 'High', time: '2–6 minggu'
+    },
+    {
+      id: 'modelway', type: 'action', layer: 'Tindakan prioritas', title: 'Pimpinan memodelkan cara kerja',
+      subtitle: 'Gunakan struktur secara terlihat dan sebutkan normanya', x: 885, y: 1060, w: 340, h: 100,
+      description: 'Pimpinan perlu menunjukkan struktur baru dalam tindakan yang terlihat: memakai kanal, menamai owner, menutup loop, dan mengakui gap sistem. Modeling membuat perubahan terasa aman dan nyata, terutama saat kebiasaan lama masih lebih familiar.',
+      examples: ['Pimpinan menulis keputusan dan owner di kanal yang bisa dilihat pihak terkait.', 'Pimpinan mengakui bahwa gap datang dari sistem yang belum lengkap, bukan semata kesalahan individu.', 'Pimpinan memberi apresiasi spesifik saat tim menjalankan handoff sesuai struktur.'],
+      actions: ['Setiap pimpinan berkomitmen pada minimal dua momen modeling publik per minggu.', 'Bahas bukti penggunaan struktur dalam leadership sync mingguan.'],
+      driver: 'Membangun norma baru melalui contoh perilaku, bukan hanya instruksi.', impact: 'Adopsi lebih cepat dan kepercayaan terhadap struktur meningkat.', priority: 'High', time: 'Mulai segera; dipantau 90 hari'
+    }
+  ];
+
+  const edges = [
+    ['root','roles'], ['root','habits'], ['root','leadership'],
+    ['roles','handoff'], ['habits','handoff'], ['leadership','handoff'],
+    ['handoff','miscommunication'], ['handoff','productivity'], ['handoff','delays'],
+    ['miscommunication','impact'], ['productivity','impact'], ['delays','impact'],
+    ['impact','defineownership'], ['impact','buildprotocol'], ['impact','modelway']
+  ];
+
+  const lineWrap = (text, max = 36) => {
+    const words = text.split(' '); const lines = []; let line = '';
+    words.forEach(w => { const trial = line ? line + ' ' + w : w; if (trial.length > max && line) { lines.push(line); line = w; } else line = trial; });
+    if (line) lines.push(line); return lines;
+  };
+  const nodeMap = Object.fromEntries(nodeData.map(n => [n.id, n]));
+  const nodeElMap = {}; const edgeElMap = {};
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const nodesGroup = document.getElementById('nodes');
+  const edgesGroup = document.getElementById('edges');
+  const viewport = document.getElementById('viewport');
+  const detailPanel = document.getElementById('detailPanel');
+  const layerState = { root: true, contributing: true, symptoms: true, actions: true };
+
+  function layerKey(type) {
+    if (type === 'root') return 'root';
+    if (type === 'contrib') return 'contributing';
+    if (type === 'symptom') return 'symptoms';
+    if (type === 'action') return 'actions';
+    return null;
+  }
+  function nodeCenter(n) { return {x:n.x+n.w/2, y:n.y+n.h/2}; }
+  function connectorPath(a,b) {
+    const ac = nodeCenter(a), bc = nodeCenter(b);
+    const startY = a.y + a.h, endY = b.y;
+    const bendY = (startY + endY) / 2;
+    return `M ${ac.x} ${startY} C ${ac.x} ${bendY}, ${bc.x} ${bendY}, ${bc.x} ${endY}`;
+  }
+  function createText(parent, cls, x, y, lines, lineHeight) {
+    const t = document.createElementNS(svgNS,'text'); t.setAttribute('class', cls); t.setAttribute('x',x); t.setAttribute('y',y); t.setAttribute('text-anchor','middle');
+    lines.forEach((ln,i)=>{ const s=document.createElementNS(svgNS,'tspan'); s.setAttribute('x',x); s.setAttribute('dy',i===0?0:lineHeight); s.textContent=ln; t.appendChild(s); }); parent.appendChild(t);
+  }
+  edges.forEach(([from,to]) => {
+    const p = document.createElementNS(svgNS,'path'); p.setAttribute('class','edge animating'); p.setAttribute('data-from',from); p.setAttribute('data-to',to); p.setAttribute('d',connectorPath(nodeMap[from],nodeMap[to])); edgesGroup.appendChild(p); edgeElMap[`${from}|${to}`]=p;
+  });
+  nodeData.forEach(n => {
+    const g = document.createElementNS(svgNS,'g');
+    g.setAttribute('class',`node node-${n.type}`); g.setAttribute('data-id',n.id); g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-label',`${n.layer}: ${n.title}`);
+    const rect = document.createElementNS(svgNS,'rect'); rect.setAttribute('class','node-box'); rect.setAttribute('x',n.x); rect.setAttribute('y',n.y); rect.setAttribute('width',n.w); rect.setAttribute('height',n.h); rect.setAttribute('rx','15'); g.appendChild(rect);
+    createText(g,'node-tag',n.x+n.w/2,n.y+21,[n.layer.toUpperCase()],11);
+    const titleLines = lineWrap(n.title, n.w > 500 ? 55 : 29).slice(0,2); const titleY = n.y + (titleLines.length > 1 ? 49 : 53);
+    createText(g,'node-title',n.x+n.w/2,titleY,titleLines,18);
+    const subLines = lineWrap(n.subtitle,n.w > 500 ? 65 : 39).slice(0,2); const subY = n.y + (titleLines.length > 1 ? 82 : 76);
+    createText(g,'node-subtitle',n.x+n.w/2,subY,subLines,14);
+    g.addEventListener('click', () => openNode(n.id));
+    g.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); openNode(n.id); } });
+    g.addEventListener('mouseenter', () => highlightChain(n.id));
+    g.addEventListener('mouseleave', clearHighlight);
+    nodesGroup.appendChild(g); nodeElMap[n.id]=g;
+  });
+
+  function relatedIds(id) { const set = new Set([id]); edges.forEach(([a,b]) => { if (a===id || b===id) { set.add(a); set.add(b); } }); return set; }
+  function highlightChain(id) {
+    const related = relatedIds(id);
+    Object.entries(nodeElMap).forEach(([nid,el]) => { el.classList.toggle('related', related.has(nid)); el.classList.toggle('faded', !related.has(nid)); });
+    Object.entries(edgeElMap).forEach(([key,el]) => { const [a,b]=key.split('|'); const keep=related.has(a)&&related.has(b); el.classList.toggle('related',keep); el.classList.toggle('faded',!keep); });
+  }
+  function clearHighlight() { Object.values(nodeElMap).forEach(el=>el.classList.remove('related','faded')); Object.values(edgeElMap).forEach(el=>el.classList.remove('related','faded')); }
+  function openNode(id) {
+    const n=nodeMap[id];
+    document.getElementById('panelLayer').textContent=n.layer;
+    document.getElementById('panelTitle').textContent=n.title;
+    document.getElementById('panelDesc').textContent=n.description;
+    const ex=document.getElementById('panelExamples'); ex.innerHTML=''; n.examples.forEach(x=>{const li=document.createElement('li');li.textContent=x;ex.appendChild(li)});
+    const ac=document.getElementById('panelActions'); ac.innerHTML=''; n.actions.forEach(x=>{const li=document.createElement('li');li.textContent=x;ac.appendChild(li)});
+    const rel=document.getElementById('panelRelated'); rel.innerHTML='';
+    [...relatedIds(id)].filter(x=>x!==id).forEach(rid=>{ const b=document.createElement('button'); b.type='button'; b.className='related-link'; b.textContent=nodeMap[rid].title; b.addEventListener('click',()=>openNode(rid)); rel.appendChild(b); });
+    Object.values(nodeElMap).forEach(el=>el.classList.remove('active')); nodeElMap[id].classList.add('active');
+    detailPanel.classList.add('open'); highlightChain(id);
+  }
+  document.getElementById('panelClose').addEventListener('click',()=>{detailPanel.classList.remove('open'); Object.values(nodeElMap).forEach(el=>el.classList.remove('active')); clearHighlight();});
+
+  function updateVisibility() {
+    nodeData.forEach(n=>{ const k=layerKey(n.type); const visible=!k||layerState[k]; nodeElMap[n.id].style.display=visible?'':'none'; });
+    edges.forEach(([a,b])=>{ const na=nodeMap[a], nb=nodeMap[b]; const va=!layerKey(na.type)||layerState[layerKey(na.type)]; const vb=!layerKey(nb.type)||layerState[layerKey(nb.type)]; edgeElMap[`${a}|${b}`].style.display=(va&&vb)?'':'none'; });
+  }
+  document.querySelectorAll('.chip').forEach(btn=>btn.addEventListener('click',()=>{const key=btn.dataset.layer;layerState[key]=!layerState[key];btn.classList.toggle('active',layerState[key]);btn.setAttribute('aria-pressed',String(layerState[key]));updateVisibility();}));
+  setTimeout(()=>Object.values(edgeElMap).forEach(el=>el.classList.remove('animating')), 3300);
+
+  let scale=0.78, tx=140, ty=8; let dragging=false, start=null;
+  function applyView(){viewport.setAttribute('transform',`translate(${tx} ${ty}) scale(${scale})`);document.getElementById('zoomValue').textContent=Math.round(scale*100)+'%';}
+  applyView();
+  const svg=document.getElementById('rcaSvg');
+  function localPoint(evt) { const r=svg.getBoundingClientRect(); return {x:(evt.clientX-r.left)*(1280/r.width),y:(evt.clientY-r.top)*(1200/r.height)}; }
+  svg.addEventListener('wheel',e=>{e.preventDefault();const p=localPoint(e);const old=scale;const next=Math.max(.45,Math.min(1.65,scale*(e.deltaY<0?1.12:.89)));tx=p.x-(p.x-tx)*(next/old);ty=p.y-(p.y-ty)*(next/old);scale=next;applyView();},{passive:false});
+  svg.addEventListener('pointerdown',e=>{if(e.target.closest('.node')) return; dragging=true; svg.setPointerCapture(e.pointerId); start={p:localPoint(e),tx,ty}; svg.style.cursor='grabbing';});
+  svg.addEventListener('pointermove',e=>{if(!dragging)return;const p=localPoint(e);tx=start.tx+(p.x-start.p.x);ty=start.ty+(p.y-start.p.y);applyView();});
+  function endDrag(){dragging=false;svg.style.cursor='grab';} svg.addEventListener('pointerup',endDrag); svg.addEventListener('pointercancel',endDrag); svg.style.cursor='grab';
+  document.getElementById('zoomIn').addEventListener('click',()=>{scale=Math.min(1.65,scale*1.15);applyView();});
+  document.getElementById('zoomOut').addEventListener('click',()=>{scale=Math.max(.45,scale*.87);applyView();});
+  document.getElementById('zoomReset').addEventListener('click',()=>{scale=.78;tx=140;ty=8;applyView();});
+
+  const tbody=document.getElementById('analysisBody');
+  const tableLayer = {root:'Akar masalah',contrib:'Penyebab kontribusi',mechanism:'Mekanisme kegagalan',symptom:'Gejala',impact:'Dampak organisasi',action:'Tindakan prioritas'};
+  nodeData.forEach(n=>{const tr=document.createElement('tr'); const cls=n.priority.toLowerCase(); tr.innerHTML=`<td>${tableLayer[n.type]}</td><td><strong>${n.title}</strong></td><td>${n.driver}</td><td>${n.impact}</td><td><span class="badge ${cls}">${n.priority}</span></td><td>${n.time}</td>`;tbody.appendChild(tr);});
+
+  const copyText = `ROOT CAUSE ANALYSIS — TRANSFORMASI STRUKTUR\n\nTEMUAN UTAMA\nIni adalah masalah sistem, bukan masalah orang. Selama organisasi masih informal, budaya dan hubungan pribadi menutup ketiadaan sistem operasi formal. Transformasi struktur hanya membuat gap tersebut terlihat.\n\nAKAR MASALAH\nSistem operasi formal belum ada: belum ada RACI, protokol handoff, jalur eskalasi, akuntabilitas, dan ritme komunikasi yang terdokumentasi.\n\nPENYEBAB KONTRIBUSI\n1. Peran dan ownership tidak jelas.\n2. Kebiasaan informal lama mengalahkan struktur baru.\n3. Pimpinan belum memodelkan cara kerja baru secara terlihat.\n\nMEKANISME KEGAGALAN\nHandoff lintas tim runtuh karena tidak ada protokol formal, prioritas tidak selaras, dan pemilik keputusan tidak jelas.\n\nGEJALA & DAMPAK\nMiskomunikasi, produktivitas rendah, keterlambatan proses, budaya saling menyalahkan, eskalasi tidak selesai, dan masalah tersembunyi.\n\nAKSI 90 HARI\n1. Tetapkan RACI untuk 10 proses lintas tim teratas.\n2. Buat protokol untuk 5 handoff berulang: SLA, jalur eskalasi, dan definition of done.\n3. Pimpinan menunjukkan penggunaan struktur secara konsisten dan terlihat.\n4. Jalankan sync lintas tim dengan agenda serta decision log.\n5. Retrospektif, apresiasi adopsi, dan publikasi RACI versi 2.`;
+  document.getElementById('copySummary').addEventListener('click',async()=>{const b=document.getElementById('copySummary');try{await navigator.clipboard.writeText(copyText);b.textContent='✓ Summary tersalin';b.classList.add('copied');setTimeout(()=>{b.textContent='⧉ Copy summary';b.classList.remove('copied');},2200);}catch{const ta=document.createElement('textarea');ta.value=copyText;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();b.textContent='✓ Summary tersalin';b.classList.add('copied');setTimeout(()=>{b.textContent='⧉ Copy summary';b.classList.remove('copied');},2200);}});
+
+  const healthItems = [
+    ['Decision velocity','Seberapa cepat keputusan lintas tim dibuat setelah isu muncul.','yellow'],
+    ['Escalation resolution rate','Apakah eskalasi berakhir pada keputusan, owner, dan tanggal tindak lanjut.','red'],
+    ['Handoff success rate','Apakah transfer kerja selesai tanpa rework atau klarifikasi berulang.','red'],
+    ['Meeting decision follow-through','Apakah keputusan rapat benar-benar terjadi dan statusnya diperbarui.','yellow'],
+    ['Blame frequency','Seberapa sering diskusi berubah menjadi saling menyalahkan.','red'],
+    ['Psychological safety','Apakah masalah muncul lebih awal atau justru disembunyikan.','yellow']
+  ];
+  const hg=document.getElementById('healthGrid');
+  healthItems.forEach(([title,desc,status],idx)=>{const item=document.createElement('div');item.className='health-item';item.dataset.status=status;item.innerHTML=`<span class="status-light ${status}" aria-hidden="true"></span><div class="health-copy"><strong>${title}</strong><span>${desc}</span></div><div class="status-options" role="group" aria-label="Status ${title}"><button class="status-btn ${status==='red'?'selected':''}" data-status="red" aria-label="Merah">R</button><button class="status-btn ${status==='yellow'?'selected':''}" data-status="yellow" aria-label="Kuning">Y</button><button class="status-btn ${status==='green'?'selected':''}" data-status="green" aria-label="Hijau">G</button></div>`;item.querySelectorAll('.status-btn').forEach(b=>b.addEventListener('click',()=>{const s=b.dataset.status;item.dataset.status=s;const light=item.querySelector('.status-light');light.className='status-light '+s;item.querySelectorAll('.status-btn').forEach(x=>x.classList.toggle('selected',x===b));}));hg.appendChild(item);});
+})();
+</script>
+</body>
+</html>
